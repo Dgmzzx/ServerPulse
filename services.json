@@ -1,0 +1,75 @@
+[
+  {
+    "id": "immich",
+    "name": "Immich",
+    "description": "Fotos y videos autohospedados.",
+    "url": "http://{host}:2283",
+    "health_url": "http://host.docker.internal:2283/api/server/ping",
+    "group": "Aplicaciones",
+    "icon": "photo"
+  },
+  {
+    "id": "crafty",
+    "name": "Crafty Controller",
+    "description": "Consola y gestión de servidores de Minecraft.",
+    "url": "https://{host}:8443",
+    "health_url": "https://host.docker.internal:8443/",
+    "tls_skip_verify": true,
+    "group": "Aplicaciones",
+    "icon": "craft"
+  },
+  {
+    "id": "ntfy",
+    "name": "ntfy",
+    "description": "Notificaciones push autoalojadas.",
+    "url": "http://{host}:8085",
+    "health_url": "http://host.docker.internal:8085/v1/health",
+    "group": "Aplicaciones",
+    "icon": "bell"
+  },
+  {
+    "id": "barberia-app",
+    "name": "Barbería App",
+    "description": "Gestión de turnos y reservas de la barbería.",
+    "url": "http://{host}:3006",
+    "health_url": "http://host.docker.internal:3006/",
+    "group": "Aplicaciones",
+    "icon": "scissors"
+  },
+  {
+    "id": "portainer",
+    "name": "Portainer",
+    "description": "Administración de contenedores y stacks Docker.",
+    "url": "http://{host}:9000",
+    "health_url": "http://host.docker.internal:9000/",
+    "group": "Infraestructura",
+    "icon": "container"
+  },
+  {
+    "id": "npm",
+    "name": "Nginx Proxy Manager",
+    "description": "Proxy inverso y certificados TLS.",
+    "url": "http://{host}:81",
+    "health_url": "http://host.docker.internal:81/",
+    "group": "Infraestructura",
+    "icon": "shield"
+  },
+  {
+    "id": "pihole",
+    "name": "Pi-hole",
+    "description": "Bloqueo de publicidad y DNS local.",
+    "url": "http://{host}:8080/admin",
+    "health_url": "http://host.docker.internal:8080/admin/",
+    "group": "Infraestructura",
+    "icon": "globe"
+  },
+  {
+    "id": "uptime-kuma",
+    "name": "Uptime Kuma",
+    "description": "Monitoreo de disponibilidad de servicios.",
+    "url": "http://{host}:3001",
+    "health_url": "http://host.docker.internal:3001/",
+    "group": "Infraestructura",
+    "icon": "heartbeat"
+  }
+]

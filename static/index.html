@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="description" content="ServerPulse: estado de recursos, servicios, contenedores y backups de serverone.">
+  <title>ServerPulse · serverone</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido</a>
+
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="i-cpu" viewBox="0 0 24 24">
+        <rect x="6" y="6" width="12" height="12" rx="2"/>
+        <rect x="9.5" y="9.5" width="5" height="5" rx="1"/>
+        <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>
+      </symbol>
+      <symbol id="i-memory" viewBox="0 0 24 24">
+        <path d="M2.5 8.5h19v7h-19z"/>
+        <path d="M6 15.5V18M10 15.5V18M14 15.5V18M18 15.5V18M6.5 11h3M12.5 11h3"/>
+      </symbol>
+      <symbol id="i-disk" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="14" rx="2"/>
+        <path d="M3 15h18M16 10.5h2M16 15h2"/>
+        <circle cx="7" cy="10.5" r="0.9" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 7v5l3.2 2"/>
+      </symbol>
+      <symbol id="i-server" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="7" rx="2"/>
+        <rect x="3" y="13" width="18" height="7" rx="2"/>
+        <path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/>
+      </symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/>
+      </symbol>
+      <symbol id="i-network" viewBox="0 0 24 24">
+        <rect x="9" y="3" width="6" height="6" rx="1.5"/>
+        <rect x="3" y="15" width="6" height="6" rx="1.5"/>
+        <rect x="15" y="15" width="6" height="6" rx="1.5"/>
+        <path d="M12 9v3M6 15v-3h12v3"/>
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="11" width="14" height="10" rx="2"/>
+        <path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M20 11a8 8 0 0 0-14.6-3.5L4 9"/>
+        <path d="M4 4v5h5"/>
+        <path d="M4 13a8 8 0 0 0 14.6 3.5L20 15"/>
+        <path d="M20 20v-5h-5"/>
+      </symbol>
+      <symbol id="i-external" viewBox="0 0 24 24">
+        <path d="M7 17 17 7M8 7h9v9"/>
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <path d="M12 3.5 21 19H3z"/>
+        <path d="M12 9v4.5"/>
+        <circle cx="12" cy="16.3" r="0.7" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="m8 12.2 2.7 2.7L16.2 9"/>
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18"/>
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 11v5"/>
+        <circle cx="12" cy="7.8" r="0.8" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="i-archive" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="5" rx="1.5"/>
+        <path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>
+      </symbol>
+      <symbol id="i-box" viewBox="0 0 24 24">
+        <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/>
+        <path d="M4 7.5 12 12l8-4.5M12 12v9"/>
+      </symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24">
+        <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/>
+        <path d="m15 8 4 4-4 4M19 12H9"/>
+      </symbol>
+      <symbol id="i-service-photo" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="14" rx="2"/>
+        <circle cx="8.5" cy="10" r="1.5"/>
+        <path d="m21 16-5-5-6 6-2-2-5 5"/>
+      </symbol>
+      <symbol id="i-service-craft" viewBox="0 0 24 24">
+        <path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/>
+        <path d="M9 12h6M12 9v6"/>
+      </symbol>
+      <symbol id="i-service-heartbeat" viewBox="0 0 24 24">
+        <path d="M3 12h4l2.5-6 5 12 2.5-6H21"/>
+      </symbol>
+      <symbol id="i-service-shield" viewBox="0 0 24 24">
+        <path d="M12 3 5 6v5c0 4.4 2.9 7.7 7 10 4.1-2.3 7-5.6 7-10V6z"/>
+        <path d="m9.2 12.2 2 2 3.7-4"/>
+      </symbol>
+      <symbol id="i-service-bell" viewBox="0 0 24 24">
+        <path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/>
+        <path d="M10 19a2.2 2.2 0 0 0 4 0"/>
+      </symbol>
+      <symbol id="i-service-scissors" viewBox="0 0 24 24">
+        <circle cx="6" cy="6" r="2.6"/>
+        <circle cx="6" cy="18" r="2.6"/>
+        <path d="M8.1 7.6 20 18M8.1 16.4 20 6"/>
+      </symbol>
+      <symbol id="i-service-generic" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="16" height="16" rx="3"/>
+        <path d="M8 9h8M8 13h5"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <svg class="icon" aria-hidden="true"><use id="toast-icon" href="#i-info"></use></svg>
+    <span id="toast-text"></span>
+  </div>
+
+  <div id="pin-gate" class="pin-gate" hidden>
+    <div class="pin-card" id="pin-card">
+      <div class="pin-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3 17h6l3-8 5 15 3.5-10 2 3H29" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name">ServerPulse</span>
+          <span class="brand-host">serverone</span>
+        </div>
+      </div>
+      <h1 id="pin-title">Panel protegido</h1>
+      <p class="pin-copy">Ingresá el PIN de acceso para consultar el estado de serverone.</p>
+      <form id="pin-form" novalidate>
+        <label class="field-label" for="pin-input">PIN de acceso</label>
+        <input class="text-input" id="pin-input" name="pin" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" maxlength="256" placeholder="••••" required>
+        <p id="pin-error" class="form-error" role="alert" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+          <span id="pin-error-text"></span>
+        </p>
+        <button id="pin-submit" class="btn btn-primary btn-block" type="submit">Ingresar</button>
+      </form>
+      <p class="pin-foot">
+        <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+        <span>La sesión se guarda en una cookie privada y vence automáticamente.</span>
+      </p>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell" inert aria-busy="true">
+    <div id="boot-error" class="boot-error" role="alert" hidden>
+      <span id="boot-error-text">No se pudo conectar con ServerPulse.</span>
+      <button id="boot-retry" class="btn btn-ghost btn-sm" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+        Reintentar
+      </button>
+    </div>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M3 17h6l3-8 5 15 3.5-10 2 3H29" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <div class="brand-text">
+            <span class="brand-name">ServerPulse</span>
+            <span class="brand-host" id="hostname-label">serverone</span>
+          </div>
+        </div>
+        <div class="topbar-tools">
+          <button type="button" id="lan-chip" class="ip-chip" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-network"></use></svg>
+            <span class="ip-label">LAN</span>
+            <span id="lan-value"></span>
+          </button>
+          <button type="button" id="tailscale-chip" class="ip-chip" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg>
+            <span class="ip-label">Tailscale</span>
+            <span id="tailscale-value"></span>
+          </button>
+          <span id="overall-status" class="overall-pill" data-tone="neutral">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="overall-label">Conectando…</span>
+          </span>
+          <button type="button" id="logout-btn" class="btn btn-ghost btn-sm" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-logout"></use></svg>
+            <span>Salir</span>
+          </button>
+        </div>
+      </div>
+      <div class="syncbar">
+        <div class="syncbar-inner">
+          <span id="sync-indicator" class="sync-indicator" data-state="idle">
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span id="sync-label">Esperando datos…</span>
+          </span>
+          <span id="last-sync" class="sync-time"></span>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="shell">
+      <section class="section" aria-labelledby="system-title">
+        <div class="section-head">
+          <div>
+            <h2 id="system-title">Estado del servidor</h2>
+            <p class="section-desc">CPU, memoria, discos y tiempo activo de <span class="mono" id="hostname-inline">serverone</span>.</p>
+          </div>
+        </div>
+        <div id="system-error" class="inline-alert" role="status" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+          <span id="system-error-text"></span>
+        </div>
+        <div class="metrics-grid">
+          <article class="metric-card" aria-labelledby="cpu-label">
+            <div class="metric-head">
+              <span class="metric-label" id="cpu-label">
+                <svg class="icon" aria-hidden="true"><use href="#i-cpu"></use></svg>
+                CPU
+              </span>
+              <span class="metric-badge" id="cpu-badge">—</span>
+            </div>
+            <div class="metric-value-row">
+              <span class="metric-value" id="cpu-value">—</span>
+              <span class="metric-unit">%</span>
+            </div>
+            <p class="metric-sub" id="cpu-brand">Esperando datos…</p>
+            <div class="spark-wrap">
+              <svg id="cpu-spark" class="sparkline" viewBox="0 0 240 56" preserveAspectRatio="none" role="img" aria-label="Historial reciente de uso de CPU">
+                <line class="spark-base" x1="0" y1="55" x2="240" y2="55"></line>
+                <path id="cpu-spark-area" class="spark-area" d=""></path>
+                <path id="cpu-spark-line" class="spark-line" d=""></path>
+              </svg>
+            </div>
+            <dl class="metric-facts">
+              <div>
+                <dt>Núcleos físicos</dt>
+                <dd id="cpu-physical">—</dd>
+              </div>
+              <div>
+                <dt title="Carga promedio de 1, 5 y 15 minutos">Carga 1·5·15</dt>
+                <dd id="cpu-load" title="">—</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="metric-card" aria-labelledby="ram-label">
+            <div class="metric-head">
+              <span class="metric-label" id="ram-label">
+                <svg class="icon" aria-hidden="true"><use href="#i-memory"></use></svg>
+                Memoria RAM
+              </span>
+              <span class="metric-badge" id="ram-badge">—</span>
+            </div>
+            <div class="metric-value-row">
+              <span class="metric-value" id="ram-value">—</span>
+              <span class="metric-unit">%</span>
+            </div>
+            <p class="metric-sub" id="ram-sub">Esperando datos…</p>
+            <div class="spark-wrap">
+              <svg id="ram-spark" class="sparkline" viewBox="0 0 240 56" preserveAspectRatio="none" role="img" aria-label="Historial reciente de uso de memoria RAM">
+                <line class="spark-base" x1="0" y1="55" x2="240" y2="55"></line>
+                <path id="ram-spark-area" class="spark-area" d=""></path>
+                <path id="ram-spark-line" class="spark-line" d=""></path>
+              </svg>
+            </div>
+            <dl class="metric-facts">
+              <div>
+                <dt>Usada</dt>
+                <dd id="ram-used">—</dd>
+              </div>
+              <div>
+                <dt>Disponible</dt>
+                <dd id="ram-available">—</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="metric-card" aria-labelledby="disk-label">
+            <div class="metric-head">
+              <span class="metric-label" id="disk-label">
+                <svg class="icon" aria-hidden="true"><use href="#i-disk"></use></svg>
+                Almacenamiento
+              </span>
+              <span class="metric-badge" id="disk-badge">Interno</span>
+            </div>
+            <div class="metric-value-row">
+              <span class="metric-value" id="disk-value">—</span>
+              <span class="metric-unit">%</span>
+              <span class="metric-value-note">usado</span>
+            </div>
+            <p class="metric-sub" id="disk-sub">Esperando datos…</p>
+            <div class="meter disk-internal-meter" id="disk-internal-meter" role="progressbar" aria-label="Uso del disco interno" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-tone="ok">
+              <span class="meter-fill" id="disk-internal-bar"></span>
+            </div>
+            <div class="disk-external">
+              <div class="disk-external-head">
+                <span class="metric-label">
+                  <svg class="icon" aria-hidden="true"><use href="#i-disk"></use></svg>
+                  Externo
+                  <span class="mono" id="disk-external-mount">/mnt/disco_externo</span>
+                </span>
+                <span class="state-chip" id="disk-external-badge" data-tone="neutral">—</span>
+              </div>
+              <div class="meter" id="disk-external-meter" role="progressbar" aria-label="Uso del disco externo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-tone="ok">
+                <span class="meter-fill" id="disk-external-bar"></span>
+              </div>
+              <p class="metric-sub" id="disk-external-sub">—</p>
+            </div>
+          </article>
+
+          <article class="metric-card" aria-labelledby="uptime-label">
+            <div class="metric-head">
+              <span class="metric-label" id="uptime-label">
+                <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+                Tiempo activo
+              </span>
+              <span class="metric-badge" id="uptime-badge">—</span>
+            </div>
+            <div class="metric-value-row">
+              <span class="metric-value is-time" id="uptime-value">—</span>
+            </div>
+            <p class="metric-sub" id="uptime-sub">Tiempo desde el último reinicio.</p>
+            <div class="metric-spacer"></div>
+            <dl class="metric-facts">
+              <div>
+                <dt>Arranque</dt>
+                <dd id="uptime-since">—</dd>
+              </div>
+              <div>
+                <dt>Muestreo</dt>
+                <dd>Cada 2 s</dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="services-title">
+        <div class="section-head">
+          <div>
+            <h2 id="services-title">Servicios</h2>
+            <p class="section-desc">Accesos directos y salud de las aplicaciones de serverone.</p>
+          </div>
+          <div class="section-meta">
+            <span class="meta-text" id="services-summary">Cargando…</span>
+            <span class="meta-text" id="services-updated"></span>
+          </div>
+        </div>
+        <div id="services-warning" class="inline-alert" role="status" data-tone="warn" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+          <span id="services-warning-text"></span>
+        </div>
+        <div id="services-grid" class="services-wrap" aria-live="polite" aria-busy="true">
+          <div class="service-grid">
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton skeleton-block"></div>
+              <div class="skeleton skeleton-line w-60"></div>
+              <div class="skeleton skeleton-line w-80"></div>
+              <div class="skeleton skeleton-line w-40"></div>
+            </div>
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton skeleton-block"></div>
+              <div class="skeleton skeleton-line w-60"></div>
+              <div class="skeleton skeleton-line w-80"></div>
+              <div class="skeleton skeleton-line w-40"></div>
+            </div>
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton skeleton-block"></div>
+              <div class="skeleton skeleton-line w-60"></div>
+              <div class="skeleton skeleton-line w-80"></div>
+              <div class="skeleton skeleton-line w-40"></div>
+            </div>
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton skeleton-block"></div>
+              <div class="skeleton skeleton-line w-60"></div>
+              <div class="skeleton skeleton-line w-80"></div>
+              <div class="skeleton skeleton-line w-40"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="docker-title">
+        <div class="section-head">
+          <div>
+            <h2 id="docker-title">Contenedores</h2>
+            <p class="section-desc">Contenedores gestionados por Docker; el reinicio está disponible salvo en los protegidos.</p>
+          </div>
+          <div class="section-meta">
+            <span class="meta-text" id="docker-summary">Cargando…</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-toolbar">
+            <div class="filter-tabs" role="group" aria-label="Filtrar contenedores">
+              <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">Todos <span class="count" id="filter-count-all">0</span></button>
+              <button type="button" class="filter-tab" data-filter="running" aria-pressed="false">Activos <span class="count" id="filter-count-running">0</span></button>
+              <button type="button" class="filter-tab" data-filter="stopped" aria-pressed="false">Detenidos <span class="count" id="filter-count-stopped">0</span></button>
+            </div>
+            <span class="meta-text" id="docker-updated"></span>
+          </div>
+          <div id="docker-error" class="inline-alert" role="alert" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+            <span id="docker-error-text"></span>
+          </div>
+          <div id="docker-body" aria-live="polite" aria-busy="true">
+            <div class="skeleton-row" aria-hidden="true">
+              <div class="skeleton skeleton-line w-40"></div>
+              <div class="skeleton skeleton-line w-40"></div>
+              <div class="skeleton skeleton-line w-40"></div>
+            </div>
+            <div class="skeleton-row" aria-hidden="true">
+              <div class="skeleton skeleton-line w-60"></div>
+              <div class="skeleton skeleton-line w-40"></div>
+              <div class="skeleton skeleton-line w-40"></div>
+            </div>
+            <div class="skeleton-row" aria-hidden="true">
+              <div class="skeleton skeleton-line w-40"></div>
+              <div class="skeleton skeleton-line w-60"></div>
+              <div class="skeleton skeleton-line w-40"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="backups-title">
+        <div class="section-head">
+          <div>
+            <h2 id="backups-title">Copias de seguridad</h2>
+            <p class="section-desc">Últimos resultados registrados en <span class="mono">backup.log</span>.</p>
+          </div>
+          <div class="section-meta">
+            <span class="meta-text" id="backups-summary">Cargando…</span>
+          </div>
+        </div>
+        <div id="backups-content" class="panel backups-panel" aria-live="polite" aria-busy="true">
+          <div class="backups-layout" aria-hidden="true">
+            <div class="backup-latest">
+              <div class="skeleton skeleton-line w-40"></div>
+              <div class="skeleton skeleton-line w-60"></div>
+              <div class="skeleton skeleton-line w-80"></div>
+              <div class="skeleton skeleton-line w-40"></div>
+            </div>
+            <div class="backup-history">
+              <div class="skeleton skeleton-line w-40"></div>
+              <div class="skeleton skeleton-line w-80"></div>
+              <div class="skeleton skeleton-line w-60"></div>
+              <div class="skeleton skeleton-line w-40"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <span class="footer-brand">
+          <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+          <span>ServerPulse · <span class="mono" id="footer-host">serverone</span></span>
+        </span>
+        <span>Actualización automática cada 3 segundos</span>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="restart-dialog" class="restart-dialog" aria-labelledby="restart-dialog-title" aria-describedby="restart-dialog-copy">
+    <div class="restart-dialog-content">
+      <div class="restart-dialog-head">
+        <h2 id="restart-dialog-title" class="restart-dialog-title">¿Reiniciar contenedor?</h2>
+        <button type="button" id="restart-dialog-close" class="restart-dialog-close" aria-label="Cerrar">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+      <p id="restart-dialog-copy" class="restart-dialog-copy">Se reiniciará <strong id="restart-dialog-name">…</strong>. El contenedor dejará de responder brevemente mientras se reinicia.</p>
+      <p id="restart-dialog-error" class="restart-dialog-error" role="alert" hidden></p>
+      <div class="restart-dialog-actions">
+        <button type="button" id="restart-cancel" class="btn btn-ghost">Cancelar</button>
+        <button type="button" id="restart-confirm" class="btn btn-danger">
+          <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+          <span id="restart-confirm-label">Reiniciar contenedor</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

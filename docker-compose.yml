@@ -1,0 +1,86 @@
+services:
+  serverpulse:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: serverpulse:latest
+    container_name: serverone-monitor
+    hostname: serverone
+    restart: unless-stopped
+    ports:
+      - "3010:3000"
+    environment:
+      PORT: "3000"
+      DASHBOARD_PIN: "${DASHBOARD_PIN:-}"
+      SESSION_TTL_HOURS: "12"
+      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
+      PROTECTED_CONTAINERS: "${PROTECTED_CONTAINERS:-serverone-monitor,dockerproxy}"
+      LAN_IP: "${LAN_IP:-192.168.1.200}"
+      TAILSCALE_IP: "${TAILSCALE_IP:-100.126.141.101}"
+      DOCKER_PROXY_URL: "http://dockerproxy:2375"
+      SERVICES_FILE: "/app/services.json"
+      BACKUP_LOG_PATH: "/host/backup.log"
+      BACKUP_LOG_LINES: "10"
+      HOST_ROOT: "/hostfs"
+      INTERNAL_DISK_PATH: "/"
+      EXTERNAL_DISK_PATH: "/mnt/disco_externo"
+      SERVICE_CHECK_INTERVAL_SECONDS: "10"
+      SERVICE_CHECK_TIMEOUT_MS: "2000"
+      RUST_LOG: "info,serverpulse=info"
+      TZ: "America/Argentina/Buenos_Aires"
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - type: bind
+        source: ./services.json
+        target: /app/services.json
+        read_only: true
+      - type: bind
+        source: /home/admin1/backup.log
+        target: /host/backup.log
+        read_only: true
+      - type: bind
+        source: /
+        target: /hostfs
+        read_only: true
+        bind:
+          propagation: rslave
+    depends_on:
+      - dockerproxy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:3000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  dockerproxy:
+    image: tecnativa/docker-socket-proxy:0.2.0
+    container_name: dockerproxy
+    restart: unless-stopped
+    environment:
+      CONTAINERS: "1"
+      POST: "1"
+      ALLOW_RESTARTS: "1"
+      LOG_LEVEL: "warning"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
